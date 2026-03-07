@@ -1,7 +1,8 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, Query, UseGuards } from '@nestjs/common';
 import { ProfilesService } from './profiles.service';
 import { CreateProfileDto } from './dto/create-profile.dto';
 import { UpdateProfileDto } from './dto/update-profile.dto';
+import { ProfilesGuard } from './profiles.guard';
 
 @Controller('profiles')
 export class ProfilesController {
@@ -13,7 +14,8 @@ export class ProfilesController {
   }
 
   @Get()
-  findAll() {
+  findAll(@Query('location') location: string) {
+    if(location) {return {location};}
     return this.profilesService.findAll();
   }
 
@@ -23,6 +25,7 @@ export class ProfilesController {
   }
 
   @Patch(':id')
+  @UseGuards(ProfilesGuard)
   update(@Param('id') id: string, @Body() updateProfileDto: UpdateProfileDto) {
     return this.profilesService.update(+id, updateProfileDto);
   }
